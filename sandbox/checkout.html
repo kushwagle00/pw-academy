@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout · Pixel Market</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/products.js"></script>
+</head>
+<body>
+<!--NAV-->
+<main class="narrow" id="checkout">
+  <h1>Checkout</h1>
+
+  <section class="panel">
+    <h2>Order summary</h2>
+    <p id="empty" class="hint" hidden>Your cart is empty. <a href="/shop.html">Back to the shop</a></p>
+    <ul id="summary" aria-label="Order summary"></ul>
+    <p data-testid="subtotal"></p>
+    <p data-testid="order-total"></p>
+  </section>
+
+  <div id="error" class="alert" role="alert" hidden></div>
+
+  <form id="checkout-form" class="panel" style="margin-top:16px" novalidate>
+    <div class="field">
+      <label for="name">Full name</label>
+      <input id="name" type="text">
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email">
+    </div>
+    <div class="field">
+      <label for="shipping">Shipping</label>
+      <select id="shipping">
+        <option value="standard">Standard (free)</option>
+        <option value="express">Express (+$15.00)</option>
+      </select>
+    </div>
+    <label class="check"><input type="checkbox" id="terms"> I agree to the terms</label>
+    <button class="btn primary" type="submit" id="place" disabled>Place order</button>
+  </form>
+</main>
+<script>
+  const items = loadCart().map(productById);
+
+  function shippingCost(method) {
+    return method === 'express' ? 15 : 0;
+  }
+
+  function orderTotal() {
+    const subtotal = items.reduce((sum, p) => sum + p.price, 0);
+    return subtotal + shippingCost(document.getElementById('shipping').value);
+  }
+
+  function updateTotals() {
+    const subtotal = items.reduce((sum, p) => sum + p.price, 0);
+    document.querySelector('[data-testid=subtotal]').textContent = 'Subtotal: ' + money(subtotal);
+    document.querySelector('[data-testid=order-total]').textContent = 'Total: ' + money(orderTotal());
+  }
+
+  function showError(message) {
+    const el = document.getElementById('error');
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  function placeOrder() {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    if (!items.length) return showError('Your cart is empty');
+    if (!name) return showError('Full name is required');
+    if (!email.includes('@')) return showError('Enter a valid email');
+    const total = orderTotal();
+    sessionStorage.removeItem('cart');
+    document.getElementById('checkout').innerHTML = `
+      <h1>Order confirmed</h1>
+      <p class="tagline">Thanks, ${name}! A receipt is on its way to ${email}.</p>
+      <div class="panel">
+        <p data-testid="order-number">Order #PM-1042</p>
+        <p data-testid="charged">Total charged: ${money(total)}</p>
+      </div>`;
+  }
+
+  document.getElementById('summary').innerHTML = items
+    .map((p) => `<li>${p.name} — ${money(p.price)}</li>`).join('');
+  document.getElementById('empty').hidden = items.length > 0;
+  document.getElementById('shipping').addEventListener('change', () => updateTotals());
+  document.getElementById('terms').addEventListener('change', (e) => {
+    document.getElementById('place').disabled = !e.target.checked;
+  });
+  document.getElementById('checkout-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    placeOrder();
+  });
+  updateTotals();
+</script>
+</body>
+</html>

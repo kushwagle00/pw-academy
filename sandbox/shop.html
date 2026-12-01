@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop · Pixel Market</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/products.js"></script>
+</head>
+<body>
+<!--NAV-->
+<main>
+  <h1>Shop</h1>
+  <div class="shop-layout">
+    <section>
+      <div class="controls">
+        <label>Search <input type="search" id="search" placeholder="Search products"></label>
+        <label for="sort">Sort by</label>
+        <select id="sort">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+        </select>
+        <label><input type="checkbox" id="instock"> In stock only</label>
+      </div>
+      <p data-testid="result-count"></p>
+      <ul class="grid" id="products" aria-label="Products"></ul>
+    </section>
+
+    <aside class="cart panel">
+      <h2>Cart</h2>
+      <p>Items: <span class="badge" data-testid="cart-count">0</span></p>
+      <p id="cart-empty" class="hint">Your cart is empty.</p>
+      <ul id="cart-items" aria-label="Cart items"></ul>
+      <p data-testid="cart-total">Total: $0.00</p>
+      <a class="btn primary" href="/checkout.html">Checkout</a>
+      <button class="btn" id="clear-cart">Clear cart</button>
+    </aside>
+  </div>
+</main>
+<script>
+  let state = { sort: 'featured', inStockOnly: false, query: '' };
+  let cart = loadCart();
+
+  function visibleProducts() {
+    let list = PRODUCTS.filter((p) => p.name.toLowerCase().includes(state.query.toLowerCase()));
+    if (state.inStockOnly) list = list.filter((p) => p.inStock);
+    if (state.sort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+    if (state.sort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+    return list;
+  }
+
+  function renderProducts() {
+    const list = visibleProducts();
+    document.getElementById('products').innerHTML = list.map((p) => `
+      <li class="card">
+        <h2>${p.name}</h2>
+        <p class="price">${money(p.price)}</p>
+        <p class="stock ${p.inStock ? '' : 'out'}">${p.inStock ? 'In stock' : 'Sold out'}</p>
+        <button class="btn" data-id="${p.id}" ${p.inStock ? '' : 'disabled'}>Add to cart</button>
+      </li>`).join('');
+    document.querySelector('[data-testid=result-count]').textContent =
+      `Showing ${list.length} product${list.length === 1 ? '' : 's'}`;
+  }
+
+  function renderCart() {
+    const items = cart.map(productById);
+    document.getElementById('cart-items').innerHTML = items
+      .map((p) => `<li><span>${p.name}</span><span>${money(p.price)}</span></li>`).join('');
+    document.getElementById('cart-empty').hidden = items.length > 0;
+    document.querySelector('[data-testid=cart-count]').textContent = String(items.length);
+    const total = items.reduce((sum, p) => sum + p.price, 0);
+    document.querySelector('[data-testid=cart-total]').textContent = 'Total: ' + money(total);
+  }
+
+  function addToCart(id) {
+    cart.push(id);
+    saveCart(cart);
+    renderCart();
+  }
+
+  document.getElementById('products').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-id]');
+    if (btn) addToCart(Number(btn.dataset.id));
+  });
+  document.getElementById('sort').addEventListener('change', (e) => { state.sort = e.target.value; renderProducts(); });
+  document.getElementById('instock').addEventListener('change', (e) => { state.inStockOnly = e.target.checked; renderProducts(); });
+  document.getElementById('search').addEventListener('input', (e) => { state.query = e.target.value; renderProducts(); });
+  document.getElementById('clear-cart').addEventListener('click', () => { cart = []; saveCart(cart); renderCart(); });
+
+  renderProducts();
+  renderCart();
+</script>
+</body>
+</html>

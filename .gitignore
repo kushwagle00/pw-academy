@@ -1,0 +1,25 @@
+node_modules/
+runs/
+progress.json
+test-results/
+
+# Python lessons
+.venv/
+__pycache__/
+
+# C# lessons (Lesson.cs is overwritten by every run)
+runners/csharp/bin/
+runners/csharp/obj/
+runners/csharp/TestResults/
+runners/csharp/Lesson.cs
+runners/csharp/out/
+
+# Local and editor files
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/

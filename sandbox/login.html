@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in · Pixel Market</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<!--NAV-->
+<main class="narrow">
+  <h1>Sign in</h1>
+  <p class="hint">Demo account: any email address, password <code>pixel123</code></p>
+
+  <div id="error" class="alert" role="alert" hidden></div>
+
+  <form id="login-form" class="panel" novalidate>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password">
+    </div>
+    <label class="check"><input type="checkbox" id="remember"> Remember me</label>
+    <button class="btn primary" type="submit">Sign in</button>
+  </form>
+</main>
+<script>
+  function showError(message) {
+    const el = document.getElementById('error');
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  function nextUrl() {
+    const next = new URLSearchParams(location.search).get('next') || '';
+    return next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard.html';
+  }
+
+  async function handleLogin(email, password) {
+    if (!email) return showError('Email is required');
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (!res.ok) return showError('Invalid email or password');
+    sessionStorage.setItem('user', email);
+    location.href = nextUrl();
+  }
+
+  document.getElementById('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    handleLogin(
+      document.getElementById('email').value.trim(),
+      document.getElementById('password').value,
+    );
+  });
+</script>
+</body>
+</html>

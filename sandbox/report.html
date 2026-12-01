@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports · Pixel Market</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<!--NAV-->
+<main class="narrow">
+  <h1>Reports</h1>
+  <p class="tagline">Reports take a moment to generate.</p>
+  <button class="btn primary" id="generate">Generate report</button>
+  <p data-testid="spinner" class="spinner" hidden>Generating…</p>
+  <p role="status" id="status"></p>
+</main>
+<script>
+  const spinner = document.querySelector('[data-testid=spinner]');
+  const statusEl = document.getElementById('status');
+  const button = document.getElementById('generate');
+
+  function finishReport() {
+    spinner.hidden = true;
+    button.disabled = false;
+    statusEl.textContent = 'Report ready: 42 rows';
+  }
+
+  button.addEventListener('click', () => {
+    button.disabled = true;
+    statusEl.textContent = '';
+    spinner.hidden = false;
+    setTimeout(() => finishReport(), 1500);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PW Academy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2345ba4b'/%3E%3Cpath d='M11 9l12 7-12 7z' fill='%230f1115'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="toggle-sidebar" aria-label="Toggle lesson list" title="Lessons">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="brand"><span class="logo" aria-hidden="true">▶</span> PW Academy</div>
+    <div class="lang-switch" id="lang-switch" role="radiogroup" aria-label="Programming language">
+      <button role="radio" class="lang-opt" data-lang="ts" aria-checked="true">TypeScript</button>
+      <button role="radio" class="lang-opt" data-lang="python" aria-checked="false">Python</button>
+      <button role="radio" class="lang-opt" data-lang="csharp" aria-checked="false">C#</button>
+    </div>
+    <div class="progress" title="Lessons completed in this language">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <span id="progress-text">0 / 0</span>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar" aria-label="Lessons">
+      <nav id="lesson-nav"></nav>
+      <div class="sidebar-foot">
+        <button class="link-btn" id="reset-progress">Reset all progress</button>
+      </div>
+    </aside>
+
+    <section class="lesson" id="lesson" aria-live="polite">
+      <div class="loading">Loading lessons…</div>
+    </section>
+
+    <section class="work">
+      <div class="panel" id="top-panel">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab active" data-tab="page" aria-selected="true">Page</button>
+          <button role="tab" class="tab" data-tab="results" aria-selected="false">Results <span class="result-dot" id="result-dot" hidden></span></button>
+          <button role="tab" class="tab" data-tab="shots" aria-selected="false">Screenshots <span class="count" id="shot-count"></span></button>
+        </div>
+        <div class="tab-body" id="tab-page">
+          <div class="urlbar">
+            <button class="btn ghost small" id="url-reload" title="Reload the page" aria-label="Reload the page">↻</button>
+            <span class="url-origin" id="url-origin"></span>
+            <input id="url-path" spellcheck="false" aria-label="Practice site path">
+            <button class="btn ghost small" id="url-go">Go</button>
+            <a class="btn ghost small" id="url-open" target="_blank" rel="noopener">Open ↗</a>
+            <span class="urlbar-sep" aria-hidden="true"></span>
+            <button class="btn ghost small" id="btn-pick" aria-pressed="false" title="Pick an element on the page to get its locator (Esc to cancel)">
+              <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M4 4h6M4 4v6M20 4h-6M20 4v6M4 20h6M4 20v-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M11 11l8 3-3.2 1.3L14.5 19z" fill="currentColor"/></svg>
+              Pick
+            </button>
+            <button class="btn ghost small" id="btn-inspector" aria-pressed="false" title="Show the Inspector: try locators and browse the page's elements">Inspector</button>
+          </div>
+          <div class="page-area" id="page-area">
+            <iframe id="page-frame" title="Practice site preview"></iframe>
+            <div class="insp-handle" id="insp-handle" role="separator" aria-orientation="vertical" aria-label="Resize page and inspector" tabindex="0" hidden></div>
+            <aside class="inspector" id="inspector" aria-label="Inspector" hidden>
+              <div class="insp-head">
+                <label for="insp-expr">Locator</label>
+                <span class="insp-hint">Pick an element, or type a locator to highlight what it matches</span>
+                <button class="icon-btn small" id="insp-close" aria-label="Close inspector" title="Close">✕</button>
+              </div>
+              <textarea id="insp-expr" rows="2" spellcheck="false" autocomplete="off" placeholder="page.getByRole('button', { name: 'Sign in' })"></textarea>
+              <div class="insp-status" id="insp-status" aria-live="polite"></div>
+              <div class="insp-actions">
+                <button class="btn small" id="insp-copy">Copy</button>
+                <button class="btn small" id="insp-insert" title="Insert at the cursor in lesson.spec.ts">Insert into code</button>
+              </div>
+              <div class="insp-tabs" role="tablist">
+                <button role="tab" class="insp-tab active" data-itab="elements" aria-selected="true">Elements</button>
+                <button role="tab" class="insp-tab" data-itab="details" aria-selected="false">Details <span class="count" id="insp-match-count"></span></button>
+              </div>
+              <div class="insp-body insp-tree" id="insp-elements"></div>
+              <div class="insp-body" id="insp-details" hidden></div>
+            </aside>
+          </div>
+        </div>
+        <div class="tab-body" id="tab-results" hidden></div>
+        <div class="tab-body" id="tab-shots" hidden></div>
+      </div>
+
+      <div class="split-handle" id="split-handle" role="separator" aria-orientation="horizontal" aria-label="Resize page and editor" tabindex="0"></div>
+
+      <div class="editor-pane">
+        <div class="toolbar">
+          <div class="file-tab"><span class="dot"></span><span id="file-name">lesson.spec.ts</span></div>
+          <div class="toolbar-actions">
+            <button class="btn ghost" id="btn-reset" title="Restore the starter code">Reset</button>
+            <button class="btn ghost" id="btn-solution" title="Load the reference solution">Solution</button>
+            <button class="btn run" id="btn-run" title="Run tests (Ctrl+Enter)">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>
+              Run <kbd>Ctrl ↵</kbd>
+            </button>
+          </div>
+        </div>
+        <!-- monaco-component: Monaco's theme colours (CSS variables) are scoped to this class; the right-click
+             menu is mounted directly in this div, so without it the menu renders with no background. -->
+        <div class="editor monaco-component" id="editor"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/locator-lang.js"></script>
+  <script src="/vs/loader.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

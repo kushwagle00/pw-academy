@@ -1,0 +1,25 @@
+<header class="topbar">
+  <a class="brand" href="/welcome.html">Pixel Market</a>
+  <nav aria-label="Main" id="main-nav">
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <div class="nav-links" id="nav-links">
+      <a href="/welcome.html">Home</a>
+      <a href="/shop.html">Shop</a>
+      <a href="/todo.html">Todos</a>
+      <a href="/users.html">Team</a>
+      <a href="/report.html">Reports</a>
+      <a href="/orders.html">Orders</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/login.html">Sign in</a>
+    </div>
+  </nav>
+</header>
+<script>
+  function toggleMenu() {
+    const nav = document.getElementById('main-nav');
+    const open = !nav.classList.contains('open');
+    nav.classList.toggle('open', open);
+    nav.querySelector('.menu-toggle').setAttribute('aria-expanded', String(open));
+  }
+  document.querySelector('#main-nav .menu-toggle').addEventListener('click', () => toggleMenu());
+</script>

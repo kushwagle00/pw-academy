@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact · Pixel Market</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<!--NAV-->
+<main class="narrow">
+  <h1>Contact us</h1>
+  <p class="tagline">Questions about an order? We usually reply within a day.</p>
+
+  <div id="error" class="alert" role="alert" hidden></div>
+  <p id="thanks" class="success" role="status"></p>
+
+  <form id="contact-form" class="panel" novalidate>
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" type="text">
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email">
+    </div>
+    <div class="field">
+      <label for="topic">Topic</label>
+      <select id="topic">
+        <option value="general">General question</option>
+        <option value="order">Order issue</option>
+        <option value="returns">Returns &amp; refunds</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="message">Message</label>
+      <textarea id="message"></textarea>
+    </div>
+    <button class="btn primary" type="submit" id="send">Send message</button>
+  </form>
+</main>
+<script>
+  const form = document.getElementById('contact-form');
+  const sendButton = document.getElementById('send');
+  document.getElementById('thanks').hidden = true;
+
+  function buildPayload() {
+    return {
+      name: document.getElementById('name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      topic: document.getElementById('topic').value,
+      message: document.getElementById('message').value.trim(),
+    };
+  }
+
+  function showError(message) {
+    const el = document.getElementById('error');
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  function setSending(sending) {
+    sendButton.disabled = sending;
+    sendButton.textContent = sending ? 'Sending...' : 'Send message';
+  }
+
+  function showThanks(name) {
+    form.hidden = true;
+    document.getElementById('error').hidden = true;
+    const thanks = document.getElementById('thanks');
+    thanks.textContent = `Thanks, ${name}! We will reply within 24 hours.`;
+    thanks.hidden = false;
+  }
+
+  function handleResponse(ok, payload) {
+    setSending(false);
+    if (ok) showThanks(payload.name);
+    else showError('Something went wrong. Please try again.');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = buildPayload();
+    if (!payload.name || !payload.email || !payload.message) return showError('Please fill in all fields');
+    document.getElementById('error').hidden = true;
+    setSending(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      handleResponse(res.ok, payload);
+    } catch {
+      handleResponse(false, payload);
+    }
+  });
+</script>
+</body>
+</html>

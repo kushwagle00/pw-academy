@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My orders · Pixel Market</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/products.js"></script>
+</head>
+<body>
+<!--NAV-->
+<main>
+  <div class="account-bar">
+    <div>
+      <h1>My orders</h1>
+      <p class="hint" data-testid="signed-in-as"></p>
+    </div>
+    <button class="btn" id="signout">Sign out</button>
+  </div>
+
+  <div id="error" class="alert" role="alert" hidden></div>
+  <p id="empty" class="hint" hidden>You have no orders yet.</p>
+  <table class="orders" aria-label="Orders" hidden>
+    <thead>
+      <tr><th>Order</th><th>Items</th><th>Total</th><th>Status</th><th><span hidden>Actions</span></th></tr>
+    </thead>
+    <tbody id="order-rows"></tbody>
+  </table>
+</main>
+<script>
+  // This page is only served to signed-in users (the server redirects everyone else to /login.html).
+  let currentOrders = [];
+
+  function renderMe(me) {
+    document.querySelector('[data-testid=signed-in-as]').textContent = 'Signed in as ' + me.email;
+  }
+
+  function statusLabel(status) {
+    return status.charAt(0).toUpperCase() + status.slice(1);
+  }
+
+  function renderOrders(orders) {
+    currentOrders = orders;
+    const table = document.querySelector('table.orders');
+    document.getElementById('empty').hidden = orders.length > 0;
+    table.hidden = orders.length === 0;
+    document.getElementById('order-rows').innerHTML = orders.map((o) => {
+      const count = o.items.reduce((n, i) => n + i.quantity, 0);
+      return `<tr data-id="${o.id}">
+        <td>${o.id}</td>
+        <td>${count} item${count === 1 ? '' : 's'}</td>
+        <td>${money(o.total)}</td>
+        <td><span class="status-pill ${o.status}">${statusLabel(o.status)}</span></td>
+        <td>${o.status === 'processing' ? `<button class="btn" data-cancel="${o.id}" aria-label="Cancel ${o.id}">Cancel</button>` : ''}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function showError(message) {
+    const el = document.getElementById('error');
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  async function loadOrders() {
+    const res = await fetch('/api/orders');
+    if (!res.ok) return showError('Could not load your orders');
+    renderOrders(await res.json());
+  }
+
+  async function cancelOrder(id) {
+    const res = await fetch('/api/orders/' + encodeURIComponent(id), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status: 'cancelled' }),
+    });
+    if (!res.ok) return showError((await res.json()).error || 'Could not cancel the order');
+    await loadOrders();
+  }
+
+  document.getElementById('order-rows').addEventListener('click', (e) => {
+    const id = e.target.closest('[data-cancel]')?.dataset.cancel;
+    if (id) cancelOrder(id);
+  });
+  document.getElementById('signout').addEventListener('click', async () => {
+    await fetch('/api/logout', { method: 'POST' });
+    location.href = '/login.html';
+  });
+
+  fetch('/api/me').then((r) => r.json()).then((me) => renderMe(me));
+  loadOrders();
+</script>
+</body>
+</html>

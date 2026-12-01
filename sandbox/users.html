@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Team · Pixel Market</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<!--NAV-->
+<main class="narrow">
+  <h1>Team</h1>
+  <p id="loading" class="hint">Loading team…</p>
+  <div id="error" class="alert" role="alert" hidden></div>
+  <ul class="team" id="users" aria-label="Team members"></ul>
+  <p data-testid="member-count"></p>
+</main>
+<script>
+  function renderUsers(users) {
+    document.getElementById('loading').hidden = true;
+    const list = document.getElementById('users');
+    list.replaceChildren(...users.map((u) => {
+      const li = document.createElement('li');
+      li.textContent = u.name;
+      return li;
+    }));
+    document.querySelector('[data-testid=member-count]').textContent =
+      `${users.length} member${users.length === 1 ? '' : 's'}`;
+  }
+
+  function showError(message) {
+    document.getElementById('loading').hidden = true;
+    const el = document.getElementById('error');
+    el.textContent = message;
+    el.hidden = false;
+  }
+
+  fetch('/api/users')
+    .then((res) => { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .then((users) => renderUsers(users))
+    .catch(() => showError('Could not load the team'));
+</script>
+</body>
+</html>

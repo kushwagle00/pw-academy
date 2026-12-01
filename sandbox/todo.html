@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todos · Pixel Market</title>
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<!--NAV-->
+<main class="narrow">
+  <h1>Todos</h1>
+  <div class="todo-input">
+    <input id="new-todo" type="text" placeholder="What needs to be done?" aria-label="New todo">
+    <button class="btn primary" id="add">Add</button>
+  </div>
+
+  <ul class="todos" id="todo-list" aria-label="Todo list"></ul>
+
+  <div class="todo-footer">
+    <span data-testid="todo-count">0 items left</span>
+    <button class="btn" data-filter="all" aria-pressed="true">All</button>
+    <button class="btn" data-filter="active" aria-pressed="false">Active</button>
+    <button class="btn" data-filter="completed" aria-pressed="false">Completed</button>
+    <button class="btn" id="clear-completed">Clear completed</button>
+  </div>
+</main>
+<script>
+  let todos = [];
+  let nextId = 1;
+  let filter = 'all';
+  const elements = new Map(); // id -> <li>, reused between renders
+
+  function addTodo(text) {
+    text = text.trim();
+    if (!text) return;
+    todos.push({ id: nextId++, text, done: false });
+    render();
+  }
+
+  function toggleTodo(id) {
+    const todo = todos.find((t) => t.id === id);
+    if (todo) todo.done = !todo.done;
+    render();
+  }
+
+  function deleteTodo(id) {
+    todos = todos.filter((t) => t.id !== id);
+    render();
+  }
+
+  function clearCompleted() {
+    if (!confirm('Remove all completed todos?')) return;
+    todos = todos.filter((t) => !t.done);
+    render();
+  }
+
+  function setFilter(value) {
+    filter = value;
+    document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === value)));
+    render();
+  }
+
+  function elementFor(todo) {
+    let li = elements.get(todo.id);
+    if (!li) {
+      li = document.createElement('li');
+      li.dataset.id = todo.id;
+      li.innerHTML = `<input type="checkbox"><span class="text"></span><button class="delete"></button>`;
+      li.querySelector('.text').textContent = todo.text;
+      li.querySelector('input').setAttribute('aria-label', 'Toggle ' + todo.text);
+      li.querySelector('.delete').setAttribute('aria-label', 'Delete ' + todo.text);
+      elements.set(todo.id, li);
+    }
+    li.classList.toggle('completed', todo.done);
+    li.querySelector('input').checked = todo.done;
+    return li;
+  }
+
+  function render() {
+    const list = document.getElementById('todo-list');
+    const shown = todos.filter((t) => filter === 'all' || (filter === 'active' ? !t.done : t.done));
+    for (const [id, li] of elements) if (!todos.some((t) => t.id === id)) elements.delete(id);
+    list.replaceChildren(...shown.map(elementFor));
+    const left = todos.filter((t) => !t.done).length;
+    document.querySelector('[data-testid=todo-count]').textContent = `${left} item${left === 1 ? '' : 's'} left`;
+  }
+
+  const input = document.getElementById('new-todo');
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { addTodo(input.value); input.value = ''; }
+  });
+  document.getElementById('add').addEventListener('click', () => { addTodo(input.value); input.value = ''; });
+  document.getElementById('todo-list').addEventListener('click', (e) => {
+    const li = e.target.closest('li');
+    if (!li) return;
+    if (e.target.matches('input[type=checkbox]')) toggleTodo(Number(li.dataset.id));
+    if (e.target.matches('.delete')) deleteTodo(Number(li.dataset.id));
+  });
+  document.querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+  document.getElementById('clear-completed').addEventListener('click', () => clearCompleted());
+
+  render();
+</script>
+</body>
+</html>
